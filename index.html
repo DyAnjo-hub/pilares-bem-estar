@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilares de Bem-Estar</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: #020617;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid #1e293b;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .indice-box {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      background: #020617;
+    }
+
+    .indice-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+    }
+
+    .indice-valor {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .indice-total {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 16px;
+    }
+
+    .pillar-card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pillar-title {
+      font-size: 0.85rem;
+      text-align: center;
+      color: #e5e7eb;
+    }
+
+    .pillar-slider-wrapper {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Slider vertical com rotação */
+    .pillar-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 180px;
+      height: 26px;
+      transform: rotate(-90deg);
+      outline: none;
+      background: transparent;
+    }
+
+    .pillar-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #1f2937;
+      border-radius: 999px;
+    }
+
+    .pillar-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      margin-top: -6px;
+      cursor: pointer;
+    }
+
+    .pillar-slider::-moz-range-track {
+      height: 6px;
+      background: #1f2937;
+      border-radius: 999px;
+    }
+
+    .pillar-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+    }
+
+    .pillar-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+
+    .footer-hint {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 16px;
+      }
+      .header-title {
+        font-size: 1rem;
+      }
+      .pillar-slider-wrapper {
+        height: 150px;
+      }
+      .pillar-slider {
+        width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-title">
+        Painel de Pilares de Bem-Estar
+      </div>
+      <div class="indice-box">
+        <div class="indice-label">Índice Geral</div>
+        <div class="indice-valor" id="indiceValor">5.0</div>
+        <div class="indice-total">/ 10</div>
+      </div>
+    </div>
+
+    <div class="pillars-grid" id="pillarsGrid">
+      <!-- Cards gerados via JS -->
+    </div>
+
+    <div class="footer-hint">
+      Arraste os sliders para cima/baixo. Os valores vão de 0 a 10.
+    </div>
+  </div>
+
+  <script>
+    const pilares = [
+      "Financeiro",
+      "Social / Relacionamentos",
+      "Saúde Física",
+      "Saúde Mental / Emocional",
+      "Propósito / Trabalho / Estudo",
+      "Autonomia / Liberdade",
+      "Valores / Coerência",
+      "Ambiente",
+    ];
+
+    const estado = {};
+    const grid = document.getElementById("pillarsGrid");
+    const indiceValorEl = document.getElementById("indiceValor");
+
+    function atualizarIndice() {
+      const valores = Object.values(estado);
+      if (valores.length === 0) {
+        indiceValorEl.textContent = "0.0";
+        return;
+      }
+      const soma = valores.reduce((a, b) => a + b, 0);
+      const media = soma / valores.length;
+      indiceValorEl.textContent = media.toFixed(1);
+    }
+
+    function criarPilar(nome) {
+      const card = document.createElement("div");
+      card.className = "pillar-card";
+
+      const titulo = document.createElement("div");
+      titulo.className = "pillar-title";
+      titulo.textContent = nome;
+
+      const sliderWrapper = document.createElement("div");
+      sliderWrapper.className = "pillar-slider-wrapper";
+
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.min = "0";
+      slider.max = "10";
+      slider.step = "0.5";
+      slider.value = "5";
+      slider.className = "pillar-slider";
+
+      const valor = document.createElement("div");
+      valor.className = "pillar-value";
+      valor.textContent = "5.0";
+
+      estado[nome] = 5.0;
+
+      slider.addEventListener("input", () => {
+        const v = parseFloat(slider.value);
+        estado[nome] = v;
+        valor.textContent = v.toFixed(1);
+        atualizarIndice();
+      });
+
+      sliderWrapper.appendChild(slider);
+      card.appendChild(titulo);
+      card.appendChild(sliderWrapper);
+      card.appendChild(valor);
+
+      return card;
+    }
+
+    function init() {
+      pilares.forEach((nome) => {
+        const card = criarPilar(nome);
+        grid.appendChild(card);
+      });
+      atualizarIndice();
+    }
+
+    init();
+  </script>
+</body>
+</html>
